@@ -1,2 +1,62 @@
-"digicode" 
-"digicode" 
+# ligucode
+
+> Les digicodes de la Maison des Ligues, gérés en quelques clics.
+
+**ligucode** est une application web PHP/MySQL qui sert à gérer les digicodes d'accès aux salles de la **Maison des Ligues**. Elle se branche sur la base de réservation de salles **MRBS** (application VALRES).
+
+## Fonctionnalités
+
+- **Connexion** des utilisateurs à partir de la table `mrbs_users`, avec trois niveaux : visiteur, utilisateur et administrateur.
+- **Mot de passe oublié** : un nouveau mot de passe aléatoire et unique est généré, puis envoyé par e-mail.
+- **Modification du mot de passe** depuis l'espace connecté.
+- **Liste des digicodes** (table `mrbs_digicode`) et **modification** d'un digicode, avec saisie de confirmation.
+- **Nous contacter** : envoi d'un e-mail à un ou plusieurs utilisateurs choisis dans une liste.
+- **Délai de validité** du digicode réglable autour des heures de réservation (`$DELAI_DIGICODE`, 1 h par défaut).
+
+## Structure
+
+```
+.
+├── index.php              # Page de connexion / déconnexion
+├── gestion.php            # Accueil après connexion (nom, niveau)
+├── menu.php               # Menu de navigation
+├── digicode.php           # Liste et modification des digicodes
+├── modifierDigicode.php   # Formulaire de changement de digicode
+├── modifier.php           # Changement du mot de passe
+├── forgetMdp.php          # Mot de passe oublié
+├── getAdr.php             # Recherche de l'utilisateur par e-mail
+├── mailMdp.php            # Réinitialisation et envoi du nouveau mot de passe
+├── formulaireMail.php     # Formulaire « Nous contacter »
+├── envoiMail.php          # Envoi des e-mails
+├── include/
+│   ├── _inc_parametres.php    # Paramètres BDD, délai digicode, e-mail émetteur
+│   ├── _inc_connexion.php     # Connexion PDO à MySQL
+│   ├── fonctionVerifCode.php  # Génération d'un code aléatoire unique
+│   ├── Outils.class.php       # Boîte à outils (dates, e-mails…)
+│   └── redirect.php           # Redirection
+├── styles/style.css
+└── images/
+```
+
+## Prérequis
+
+- PHP avec l'extension PDO MySQL
+- MySQL / MariaDB avec une base MRBS qui contient les tables `mrbs_users` et `mrbs_digicode`
+- Un serveur web (Apache, WAMP, XAMPP…)
+- Un serveur capable d'envoyer des e-mails (fonction `mail()` de PHP)
+
+## Installation
+
+1. Copier le projet dans le répertoire du serveur web.
+2. Importer la base MRBS (par défaut `mrbs_19`).
+3. Adapter `include/_inc_parametres.php` :
+   ```php
+   $PARAM_HOTE = "localhost";
+   $PARAM_port = '3306';
+   $PARAM_USER = "root";
+   $PARAM_PWD  = "...";
+   $PARAM_BDD  = "mrbs_19";
+   $DELAI_DIGICODE = 3600;            // en secondes
+   $ADR_MAIL_EMETTEUR = "...";
+   ```
+4. Ouvrir `index.php` dans le navigateur.
