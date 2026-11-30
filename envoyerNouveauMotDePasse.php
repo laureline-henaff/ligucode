@@ -1,7 +1,7 @@
 <?php
 // cette instruction session_start() doit toujours être la première ligne du code pour fonctionner!!!!!!!!!!!!!
 session_start();
-require_once("include/fonctionVerifCode.php");
+require_once("include/codeAleatoire.php");
 // inclusion des paramètres et de la bibliothèque de fonctions ("include_once" peut être remplacé par "require_once")
 include_once ('include/_inc_parametres.php');
 // connexion du serveur web à la base MyQQL ("include_once" peut être remplacé par "require_once")
@@ -59,7 +59,7 @@ if ($verif == false)
 					<p>Vous allez &ecirc;tre redirigé dans 3 secondes</p>
 			</div>
 			</div>";
-	header("Location: <ital>forgetMdp.php</ital>");
+	header("Location: <ital>motDePasseOublie.php</ital>");
 }
 else 
 {

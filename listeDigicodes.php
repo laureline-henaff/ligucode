@@ -63,7 +63,7 @@
             </table>
             <br />
             &nbsp;<h3>Modifier votre digicode</h3>
-            <form action="digicode.php?action=modifier" method="post">
+            <form action="listeDigicodes.php?action=modifier" method="post">
                 <table>
                     <tr>
                         <td>Digicode actuel : </td>

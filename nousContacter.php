@@ -25,7 +25,7 @@
     </div>
     <div id="pagegestionD">
 
-        <form action="envoiMail.php" method="post">
+        <form action="envoyerMessage.php" method="post">
             <br />
             <br />
             <br />

@@ -1,16 +1,16 @@
 <!-- Onglets du menu -->
 <ul>
-    <a href="gestion.php">
+    <a href="accueil.php">
         <li style="-webkit-border-top-left-radius: 5px;
 	-moz-border-radius-topleft: 5px;border-top-left-radius: 5px;">Accueil</li>
     </a>
-    <a href="modifier.php">
+    <a href="modifierMotDePasse.php">
         <li>Modifier</li>
     </a>
-    <a href="digicode.php">
+    <a href="listeDigicodes.php">
         <li>Digicode</li>
     </a>
-    <a href="formulaireMail.php">
+    <a href="nousContacter.php">
         <li>Nous Contacter</li>
     </a>
     <a href="index.php?action=deconnexion">

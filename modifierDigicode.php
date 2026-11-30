@@ -50,7 +50,7 @@
 					$req_pre->bindValue(':id', $id, PDO::PARAM_STR);
 					$req_pre->bindValue(':nvDigi', $nvDigi, PDO::PARAM_STR);
 					$req_pre->execute();
-					header("Location:gestion.php");
+					header("Location:accueil.php");
 					}
 					else
 					{
