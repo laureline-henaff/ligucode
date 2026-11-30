@@ -10,6 +10,9 @@
     <a href="listeDigicodes.php">
         <li>Digicode</li>
     </a>
+    <a href="modifierDigicode.php">
+        <li>Modifier le digicode</li>
+    </a>
     <a href="nousContacter.php">
         <li>Nous Contacter</li>
     </a>

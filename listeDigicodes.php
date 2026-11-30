@@ -62,7 +62,6 @@
 						?>
             </table>
             <br />
-            <a href="modifierDigicode.php"><u>Modifier le digicode</u></a>
         </center>
     </div>
 
