@@ -17,23 +17,23 @@
 
 ```
 .
-├── index.php              # Page de connexion / déconnexion
-├── gestion.php            # Accueil après connexion (nom, niveau)
-├── menu.php               # Menu de navigation
-├── digicode.php           # Liste et modification des digicodes
-├── modifierDigicode.php   # Formulaire de changement de digicode
-├── modifier.php           # Changement du mot de passe
-├── forgetMdp.php          # Mot de passe oublié
-├── getAdr.php             # Recherche de l'utilisateur par e-mail
-├── mailMdp.php            # Réinitialisation et envoi du nouveau mot de passe
-├── formulaireMail.php     # Formulaire « Nous contacter »
-├── envoiMail.php          # Envoi des e-mails
+├── index.php                     # Page de connexion / déconnexion
+├── accueil.php                   # Accueil après connexion (nom, niveau)
+├── menu.php                      # Menu de navigation
+├── listeDigicodes.php            # Liste et modification des digicodes
+├── modifierDigicode.php          # Formulaire de changement de digicode
+├── modifierMotDePasse.php        # Changement du mot de passe
+├── motDePasseOublie.php          # Mot de passe oublié
+├── verifierAdresseMail.php       # Recherche de l'utilisateur par e-mail
+├── envoyerNouveauMotDePasse.php  # Réinitialisation et envoi du nouveau mot de passe
+├── nousContacter.php             # Formulaire « Nous contacter »
+├── envoyerMessage.php            # Envoi des e-mails
 ├── include/
-│   ├── _inc_parametres.php    # Paramètres BDD, délai digicode, e-mail émetteur
-│   ├── _inc_connexion.php     # Connexion PDO à MySQL
-│   ├── fonctionVerifCode.php  # Génération d'un code aléatoire unique
-│   ├── Outils.class.php       # Boîte à outils (dates, e-mails…)
-│   └── redirect.php           # Redirection
+│   ├── _inc_parametres.php       # Paramètres BDD, délai digicode, e-mail émetteur
+│   ├── _inc_connexion.php        # Connexion PDO à MySQL
+│   ├── codeAleatoire.php         # Génération d'un code aléatoire unique
+│   ├── Outils.class.php          # Boîte à outils (dates, e-mails…)
+│   └── redirect.php              # Redirection
 ├── styles/style.css
 └── images/
 ```

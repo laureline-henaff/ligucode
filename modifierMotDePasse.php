@@ -5,7 +5,7 @@
 	include_once ('include/_inc_parametres.php');
     // connexion du serveur web à la base MySQL ("include_once" peut être remplacé par "require_once")
 	include_once ('include/_inc_connexion.php');
-	include_once ('include/fonctionVerifCode.php');
+	include_once ('include/codeAleatoire.php');
 ?>
 <html lang="fr">
 
@@ -52,7 +52,7 @@
         <script>
             window.alert("Le mot de passe a bien été changé !");
         </script><?php
-					//header("Location:modifier.php");
+					//header("Location:modifierMotDePasse.php");
 				}
 				else{?>
         <div>
@@ -78,7 +78,7 @@
             <?php	$nom = $_SESSION['nom'];?>
             <h3>Modifier son mot de passe</h3>
 
-            <form action="modifier.php?action=modifier" method="post">
+            <form action="modifierMotDePasse.php?action=modifier" method="post">
                 <table>
                     <tr>
                         <td>Nouveau mot de passe : </td>

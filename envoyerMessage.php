@@ -22,5 +22,5 @@
 	}
 	
 	// retour à la page d'accueil
-	header("Location: gestion.php");
+	header("Location: accueil.php");
 ?>
