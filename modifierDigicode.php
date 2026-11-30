@@ -5,6 +5,50 @@
 	include_once ('include/_inc_parametres.php');
     // connexion du serveur web à la base MySQL ("include_once" peut être remplacé par "require_once")
 	include_once ('include/_inc_connexion.php');
+
+	// le traitement est fait avant tout affichage HTML pour que la redirection
+	// vers l'accueil (header) fonctionne
+	// digicode sélectionné dans la liste (aucun par défaut)
+	$idChoisi = isset($_POST['idDigicode']) ? $_POST['idDigicode'] : null;
+	// message d'erreur à afficher (aucun par défaut)
+	$message = "";
+
+	if (isset($_GET['action'])&& $_GET['action']=="modification")
+	{
+		$digiActuel = $_POST['digiActuel'];
+		$nvDigi1 = $_POST['nvDigi1'];
+		$nvDigi2 = $_POST['nvDigi2'];
+		$id = $idChoisi;
+		$req_pre = $cnx->prepare("SELECT * FROM mrbs_digicode WHERE id=:id;");
+		$req_pre->bindValue(':id', $id, PDO::PARAM_STR);
+		$req_pre->execute();
+		//le résultat est récupéré sous forme d'objet
+		$resultat=$req_pre->fetch(PDO::FETCH_OBJ);
+		// le digicode choisi doit exister
+		if (!$resultat) {
+			$message = "Ce digicode n'existe pas !";
+		}
+		// le digicode actuel saisi doit correspondre à celui enregistré
+		elseif ($digiActuel != $resultat->numDigicode) {
+			$message = "Le digicode actuel est incorrect !";
+		}
+		elseif ($nvDigi1 != $nvDigi2) {
+			$message = "Les nouveaux digicodes ne sont pas identiques !";
+		}
+		elseif ($resultat->numDigicode == $nvDigi2) {
+			$message = "Le digicode est le même que l'ancien !";
+		}
+		else {
+			$nvDigi = $nvDigi2;
+			$req_pre = $cnx->prepare("Update mrbs_digicode set numDigicode = :nvDigi where id=:id;");
+			$req_pre->bindValue(':id', $id, PDO::PARAM_STR);
+			$req_pre->bindValue(':nvDigi', $nvDigi, PDO::PARAM_STR);
+			$req_pre->execute();
+			// retour à l'accueil
+			header("Location: accueil.php");
+			exit;
+		}
+	}
 ?>
 <html lang="fr">
 
@@ -25,61 +69,12 @@
 
     <div id="pagegestionD">
         <?php
-			
-			// digicode sélectionné dans la liste (aucun par défaut)
-			$idChoisi = isset($_POST['idDigicode']) ? $_POST['idDigicode'] : null;
-
-			if (isset($_GET['action'])&& $_GET['action']=="modification")
-			{
-				$digiActuel = $_POST['digiActuel'];
-				$nvDigi1 = $_POST['nvDigi1'];
-				$nvDigi2 = $_POST['nvDigi2'];
-				$id = $idChoisi;
-				$req_pre = $cnx->prepare("SELECT * FROM mrbs_digicode WHERE id=:id;");
-				$req_pre->bindValue(':id', $id, PDO::PARAM_STR);
-				$req_pre->execute();
-				//le résultat est récupéré sous forme d'objet
-				$resultat=$req_pre->fetch(PDO::FETCH_OBJ);
-				// le digicode choisi doit exister
-				if (!$resultat) {
-					?>
+			// affichage du message d'erreur éventuel
+			if ($message != "") { ?>
         <script>
-            window.alert("Ce digicode n'existe pas !");
+            window.alert(<?php echo json_encode($message); ?>);
         </script>
-        <?php
-				}
-				// le digicode actuel saisi doit correspondre à celui enregistré
-				elseif ($digiActuel != $resultat->numDigicode) {
-					?>
-        <script>
-            window.alert("Le digicode actuel est incorrect !");
-        </script>
-        <?php
-				}
-				elseif ($nvDigi1 != $nvDigi2) {
-					?>
-        <script>
-            window.alert("Les nouveaux digicodes ne sont pas identiques !");
-        </script>
-        <?php
-				}
-				elseif ($resultat->numDigicode == $nvDigi2) {
-					?>
-        <script>
-            window.alert("Le digicode est le même que l'ancien !");
-        </script>
-        <?php
-				}
-				else {
-					$nvDigi = $nvDigi2;
-					$req_pre = $cnx->prepare("Update mrbs_digicode set numDigicode = :nvDigi where id=:id;");
-					$req_pre->bindValue(':id', $id, PDO::PARAM_STR);
-					$req_pre->bindValue(':nvDigi', $nvDigi, PDO::PARAM_STR);
-					$req_pre->execute();
-					header("Location:accueil.php");
-				}
-			}
-			?>
+        <?php } ?>
         <br />
 
         <form action="modifierDigicode.php?action=modification" method="post">

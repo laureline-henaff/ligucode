@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 // ce fichier est destiné à être inclus dans les pages PHP qui ont besoin de se connecter à une base de données
 // 2 possibilités pour inclure ce fichier :
 //     include_once ('_inc_parametres.php');
