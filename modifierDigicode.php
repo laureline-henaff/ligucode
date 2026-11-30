@@ -26,20 +26,30 @@
     <div id="pagegestionD">
         <?php
 			
+			// digicode sélectionné dans la liste (aucun par défaut)
+			$idChoisi = isset($_POST['idDigicode']) ? $_POST['idDigicode'] : null;
+
 			if (isset($_GET['action'])&& $_GET['action']=="modification")
 			{
 				$digiActuel = $_POST['digiActuel'];
 				$nvDigi1 = $_POST['nvDigi1'];
 				$nvDigi2 = $_POST['nvDigi2'];
-				$id = 1;
+				$id = $idChoisi;
 				$req_pre = $cnx->prepare("SELECT * FROM mrbs_digicode WHERE id=:id;");
 				$req_pre->bindValue(':id', $id, PDO::PARAM_STR);
 				$req_pre->execute();
 				//le résultat est récupéré sous forme d'objet
 				$resultat=$req_pre->fetch(PDO::FETCH_OBJ);
-				$digi = $resultat->numDigicode;
+				// le digicode choisi doit exister
+				if (!$resultat) {
+					?>
+        <script>
+            window.alert("Ce digicode n'existe pas !");
+        </script>
+        <?php
+				}
 				// le digicode actuel saisi doit correspondre à celui enregistré
-				if ($digiActuel != $digi) {
+				elseif ($digiActuel != $resultat->numDigicode) {
 					?>
         <script>
             window.alert("Le digicode actuel est incorrect !");
@@ -53,7 +63,7 @@
         </script>
         <?php
 				}
-				elseif ($digi == $nvDigi2) {
+				elseif ($resultat->numDigicode == $nvDigi2) {
 					?>
         <script>
             window.alert("Le digicode est le même que l'ancien !");
@@ -75,6 +85,18 @@
         <form action="modifierDigicode.php?action=modification" method="post">
             <br /><br />
             <center>
+                <h3>Digicode à modifier :</h3>
+                <select name="idDigicode" required>
+                    <option value="">-- Choisir un digicode --</option>
+                    <?php
+					// liste des digicodes existants
+					$lesDigicodes = $cnx->query("SELECT id FROM mrbs_digicode ORDER BY id;");
+					foreach ($lesDigicodes->fetchAll(PDO::FETCH_OBJ) as $unDigicode) { ?>
+                    <option value="<?php echo htmlspecialchars($unDigicode->id); ?>"<?php if ($idChoisi !== null && $idChoisi == $unDigicode->id) echo ' selected'; ?>>Digicode n° <?php echo htmlspecialchars($unDigicode->id); ?></option>
+                    <?php } ?>
+                </select>
+                <br />
+                <br />
                 <h3>Digicode actuel :</h3>
                 <input type="text" name="digiActuel" maxlength=6 required>
                 <br />
