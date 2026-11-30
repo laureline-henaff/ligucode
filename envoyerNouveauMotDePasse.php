@@ -6,24 +6,14 @@ require_once("include/codeAleatoire.php");
 include_once ('include/_inc_parametres.php');
 // connexion du serveur web à la base MyQQL ("include_once" peut être remplacé par "require_once")
 include_once ('include/_inc_connexion.php');
-require_once("include/redirect.php");
 // classe outils permettant d'envoyer des mails
 include ("include/Outils.class.php");
-?>
-<!DOCTYPE HTML>
-<html lang="fr">
 
-<head>
-    <title>Maison des Ligues</title>
-    <meta http-equiv="content-type" content="text/html"; charset="UTF-8"/>
-    <link href="./styles/style.css" rel="stylesheet" type="text/css" />
-</head>
+// le traitement est fait avant tout affichage HTML pour que la redirection (header) fonctionne
 
-<body>
-    <div id="entete">
-        <img src="images/logo.jpg">
-    </div>
-    <?php 
+// délai (en secondes) avant la redirection
+$delai = 3;
+
 // récupération des informations de l'utilisateur
 // via les variables de session qui sont stockées dans des variables locales
 $adr=$_SESSION['adr'];
@@ -32,10 +22,7 @@ $level=$_SESSION['level'];
 // appel de la fonction getCode qui permet d'obtenir un nouveau mdp
 $mdp=getCode();
 
-//On vide les variables de session liées au demandeur pour n'utiliser que des variables locales
 $verif=true;
-
-//session_unset('adr');
 try 
 {
 	// préparation de la requête : mise à jour du mot de passe crypté
@@ -52,54 +39,56 @@ catch (exception $e)
 
 if ($verif == false)
 {
-	echo "	<div id='connexion'>
-				<h3>Réinitialiser le mot de passe</h3>
-				<div id='erreurCo'>
-					<p>La vérification a échoué, veuillez réessayer ultérieurement</p>
-					<p>Vous allez &ecirc;tre redirigé dans 3 secondes</p>
-			</div>
-			</div>";
-	header("Location: <ital>motDePasseOublie.php</ital>");
+	// échec : retour au formulaire « mot de passe oublié »
+	$message_page = "La vérification a échoué, veuillez réessayer ultérieurement";
+	header("Refresh: $delai; url=motDePasseOublie.php");
 }
-else 
+else
 {
-	echo "	<div id='connexion'>
-			<h3>Réinitialiser le mot de passe</h3>
-				<div id='erreurCo'>
-					<p>Le mot de passe a été réinitialisé avec succès</p>
-					<p>Vous allez être redirigé dans 3 secondes</p>
-				</div>
-			</div>";
-}
-// construction du mail
-// Déclaration des messages au formct texte au format HTML.
+	// succès : retour à la page de connexion
+	header("Refresh: $delai; url=index.php");
 
-
-$message= "Bonjour Madame,Monsieur " . $nom .". ".utf8_decode ("Conformément à votre demande, votre mot de passe vient de vous être renvoyé")."
+	// construction du mail
+	$message= "Bonjour Madame,Monsieur " . $nom .". ".utf8_decode ("Conformément à votre demande, votre mot de passe vient de vous être renvoyé")."
 Vos Informations :  
 Votre identifiant : ".$nom." 
 Votre Mot de Passe : ".$mdp."";
-	
+	$sujet = "Mot de passe de l'application Maison des Ligues";
 
-
-$sujet = "Mot de passe de l'application Maison des Ligues";
-try
-{
-	Outils::envoyerMail ($adr, $sujet, $message, "delasalle.sio.crib@gmail.com");
+	// le mail n'est envoyé que si le mot de passe a bien été enregistré
+	if (Outils::envoyerMail ($adr, $sujet, $message, "delasalle.sio.crib@gmail.com"))
+	{
+		$message_page = "Le mot de passe a été réinitialisé avec succès";
+	}
+	else
+	{
+		$message_page = "L'envoi du mail a échoué, veuillez réessayer ultérieurement";
+	}
 }
-catch (exception $e)
-{
-	echo " <div id='connexion'>
-				<h3>Réinitialiser le mot de passe</h3>
-				<div id='erreurCo'>
-					<p>La vérificatyion a échoué, Veuillez réessayer ultérieurement</p>
-				<p>Vous aller être redirigé dans 3 secondes</p>
-				</div>
-			</div>";
-}
-?>
 
-    <?php
-
-redirect("index.php","10"); session_destroy();
+// les informations de l'utilisateur ne sont plus utiles
+session_destroy();
 ?>
+<!DOCTYPE HTML>
+<html lang="fr">
+
+<head>
+    <title>Maison des Ligues</title>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <link href="./styles/style.css" rel="stylesheet" type="text/css" />
+</head>
+
+<body>
+    <div id="entete">
+        <img src="images/logo.jpg">
+    </div>
+    <div id='connexion'>
+        <h3>Réinitialiser le mot de passe</h3>
+        <div id='erreurCo'>
+            <p><?php echo $message_page; ?></p>
+            <p>Vous allez être redirigé dans <?php echo $delai; ?> secondes</p>
+        </div>
+    </div>
+</body>
+
+</html>

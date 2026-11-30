@@ -6,6 +6,74 @@
 	include_once ('include/_inc_parametres.php');
     // connexion du serveur web à la base MySQL ("include_once" peut être remplacé par "require_once")
 	include_once ('include/_inc_connexion.php');
+
+	// le traitement est fait avant tout affichage HTML pour que les redirections (header) fonctionnent
+	// message d'erreur de connexion à afficher (aucun par défaut)
+	$erreur = "";
+
+	/* Vérification de la variable action qui ne contient rien lors de la 1ère exécution */
+	if (isset($_GET['action'])&& $_GET['action']=="connexion")
+	{
+		$nom = isset($_POST['txtnom']) ? $_POST['txtnom'] : "";
+		$mdp = isset($_POST['txtmdp']) ? $_POST['txtmdp'] : "";
+		/* Vérification des champs vides */
+		if ($nom=="" OR $mdp=="")
+		{
+			$erreur = "Merci de bien vouloir renseigner les champs";
+		}
+		/* Si les champs sont remplis */
+		else
+		{
+			/* recherche de l'utilisateur à partir de son nom et de son mot de passe */
+			// préparation de la requête
+			$req_pre = $cnx->prepare("SELECT * FROM mrbs_users WHERE name=:nom AND password=:mdp");
+			// liaison des variables à la requête préparée
+			$req_pre->bindValue(':nom', $nom, PDO::PARAM_STR);
+			// dans la base de données de l'application VALRES, les mots de passe sont codés en md5 
+			$req_pre->bindValue(':mdp', md5($mdp), PDO::PARAM_STR);
+			$req_pre->execute();
+			//le résultat est récupéré sous forme d'objet
+			$resultat=$req_pre->fetch(PDO::FETCH_OBJ);
+
+			//si aucune ligne trouvée
+			if (!$resultat) {
+				$erreur = "Vous n'êtes pas enregistré, veuillez contacter l'administrateur !";
+			}
+			/* Si l'utilisateur a été trouvé  */
+			else
+			{
+				/* sauvegarde de son nom et de son mot de passe dans des variables de session */
+				$_SESSION['nom']=$nom;
+				$_SESSION['password']=$mdp;
+
+				/* si l'utilisateur connecté est un administrateur ou bien un autre utilisateur */
+				if($resultat->level == 2)	{
+					$_SESSION['level']='admin';
+				}
+				elseif($resultat->level == 1) 	{
+					$_SESSION['level']='user';
+				}
+				else
+				{
+					$_SESSION['level']='none';
+				}
+
+				/* appel de la page suivante accueil.php*/
+				header("Location: accueil.php");
+				exit;
+			}
+		}
+	}
+	/* Si l'action est déconnexion */
+	elseif (isset($_GET['action']) && $_GET['action']=="deconnexion")
+	{
+		/* suppression des variables de session */
+		session_unset();
+		session_destroy();
+		/* retour à la page index.php  */
+		header("Location: index.php");
+		exit;
+	}
 ?>
 <!DOCTYPE HTML>
 <html lang="fr">
@@ -28,100 +96,18 @@
     </div>
 
     <?php
-		
-		/* Vérification de la variable action qui ne contient rien lors de la 1ère exécution */
-		if (isset($_GET['action'])&& $_GET['action']=="connexion")
+		/* affichage de l'erreur de connexion éventuelle */
+		if ($erreur != "")
 		{
-			/* Vérification des champs vides */
-			if ($_POST['txtnom']=="" OR $_POST['txtmdp']=="")
-			{
-				/* message d'erreur si les champs sont vides */
-				?>
+		?>
     <div id="connexion">
         <h3>Erreur de connexion</h3>
         <div id="erreurCo">
-            Merci de bien vouloir renseigner les champs <br />
+            <?php echo htmlspecialchars($erreur); ?> <br />
             <a href="index.php"><u>Retour</u></a>
         </div>
     </div>
     <?php
-			}
-							
-			/* Si les champs sont remplis */
-			else
-			{
-				/* recherche de l'utilisateur à partir de son nom et de son mot de passe */
-				// préparation de la requête
-				$req_pre = $cnx->prepare("SELECT * FROM mrbs_users WHERE name=:nom AND password=:mdp");
-				// liaison des variables à la requête préparée
-				$req_pre->bindValue(':nom', $_POST['txtnom'], PDO::PARAM_STR);
-				// dans la base de données de l'application VALRES, les mots de passe sont codés en md5 
-				$req_pre->bindValue(':mdp', md5($_POST['txtmdp']), PDO::PARAM_STR);
-				$req_pre->execute();
-				//le résultat est récupéré sous forme d'objet
-				$resultat=$req_pre->fetch(PDO::FETCH_OBJ);
-				
-				//si aucune ligne trouvée
-				if (!$resultat) {
-					?> <div id='connexion'>
-        <h3>Erreur de connexion</h3>
-        <div id='erreurCo'>
-            <p>Vous n'êtes pas enregistré, veuillez contacter l'administrateur ! </p>
-            <a href='index.php'><u>Retour</u></a>
-        </div>
-    </div>");
-    <?php
-				}
-				else
-				{
-					/* Si l'utilisateur a été trouvé  */
-					if($resultat == true)  {
-						/* sauvegarde de son nom et de son mot de passe dans des variables de session */
-						$_SESSION['nom']=$_POST['txtnom'];
-						$_SESSION['password']=$_POST['txtmdp'];
-					
-						/* si l'utilisateur connecté est un administrateur ou bien un autre utilisateur */
-						if($resultat->level == 2)	{
-							$_SESSION['level']='admin';
-						}
-						else
-						{	
-							if($resultat->level == 1) 	{
-								$_SESSION['level']='user';
-							}
-							else
-							{
-								$_SESSION['level']='none';
-							}
-						}
-					
-						/* appel de la page suivante accueil.php*/
-						header("Location:accueil.php");	
-					}
-					else
-					{
-						/* affichage de l'erreur */
-						?>
-    <div id="connexion">
-        <h3>Erreur de connexion</h3>
-        <div id="erreurCo">
-            Erreur de connexion, informations erronées ! <br />
-            <a href="index.php"><u>Retour</u></a>
-        </div>
-    </div>
-    <?php
-					}
-				}
-			}
-		}
-		/* Si l'action est déconnexion */
-		elseif (isset($_GET['action']) && $_GET['action']=="deconnexion")
-		{
-			/* suppression des variables de session */
-			session_unset();
-			session_destroy();
-			/* retour à la page index.php  */
-			header("Location:index.php");
 		}
 		else
 		{
