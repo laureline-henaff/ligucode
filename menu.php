@@ -5,7 +5,7 @@
 	-moz-border-radius-topleft: 5px;border-top-left-radius: 5px;">Accueil</li>
     </a>
     <a href="modifierMotDePasse.php">
-        <li>Modifier</li>
+        <li>Mot de passe</li>
     </a>
     <a href="listeDigicodes.php">
         <li>Digicode</li>
