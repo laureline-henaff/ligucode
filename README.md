@@ -9,7 +9,8 @@
 - **Connexion** des utilisateurs à partir de la table `mrbs_users`, avec trois niveaux : visiteur, utilisateur et administrateur.
 - **Mot de passe oublié** : un nouveau mot de passe aléatoire et unique est généré, puis envoyé par e-mail.
 - **Modification du mot de passe** depuis l'espace connecté.
-- **Liste des digicodes** (table `mrbs_digicode`) et **modification** d'un digicode, avec saisie de confirmation.
+- **Liste des digicodes** (table `mrbs_digicode`).
+- **Modification d'un digicode** : choix du digicode dans une liste, saisie du digicode actuel, puis du nouveau avec confirmation.
 - **Nous contacter** : envoi d'un e-mail à un ou plusieurs utilisateurs choisis dans une liste.
 - **Délai de validité** du digicode réglable autour des heures de réservation (`$DELAI_DIGICODE`, 1 h par défaut).
 
@@ -20,8 +21,8 @@
 ├── index.php                     # Page de connexion / déconnexion
 ├── accueil.php                   # Accueil après connexion (nom, niveau)
 ├── menu.php                      # Menu de navigation
-├── listeDigicodes.php            # Liste et modification des digicodes
-├── modifierDigicode.php          # Formulaire de changement de digicode
+├── listeDigicodes.php            # Liste des digicodes
+├── modifierDigicode.php          # Modification d'un digicode
 ├── modifierMotDePasse.php        # Changement du mot de passe
 ├── motDePasseOublie.php          # Mot de passe oublié
 ├── verifierAdresseMail.php       # Recherche de l'utilisateur par e-mail
