@@ -37,7 +37,7 @@
 │   ├── Outils.class.php          # Boîte à outils (dates, e-mails…)
 │   └── redirect.php              # Redirection
 ├── styles/style.css              # Feuille de style (affichage responsive)
-└── images/logo.jpg               # Logo de la Maison des Ligues
+└── images/logo.png               # Logo de la Maison des Ligues
 ```
 
 ## Prérequis

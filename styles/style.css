@@ -466,16 +466,16 @@ table.table {
 }
 
 /* ---------- Logo de la Maison des Ligues ---------- */
-/* Le logo (333 × 234) garde toujours ses proportions : on ne fixe qu'une
+/* Le logo (333 × 300) garde toujours ses proportions : on ne fixe qu'une
    seule de ses dimensions, l'autre est calculée par le navigateur. */
 .brand { gap: .8rem; font-size: 1.3rem; }
 .brand-logo {
   display: block;
   flex: none;
-  height: 44px;
+  height: 46px;
   width: auto;
   max-width: none;
-  aspect-ratio: 333 / 234;
+  aspect-ratio: 333 / 300;
   object-fit: contain;
 }
 .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
@@ -506,9 +506,9 @@ table.table {
 .auth-logo {
   display: block;
   width: 100%;
-  max-width: 210px;
+  max-width: 170px;
   height: auto;
-  aspect-ratio: 333 / 234;
+  aspect-ratio: 333 / 300;
   object-fit: contain;
   margin: 0 auto 1.25rem;
 }
@@ -571,7 +571,7 @@ textarea.input { resize: vertical; min-height: 140px; }
 .contact-form { max-width: none; }
 
 @media (max-width: 640px) {
-  .brand-logo { height: 38px; }
+  .brand-logo { height: 40px; }
   .digits { gap: .2rem; }
   .digits span { width: 1.4rem; height: 1.9rem; font-size: .9rem; border-radius: 6px; }
   .table .badge svg { display: none; }

@@ -33,7 +33,7 @@ function icone($nom)
 // sont indiquées pour que le navigateur conserve ses proportions
 function logo($classe)
 {
-	return '<img class="'.$classe.'" src="images/logo.jpg" alt="Maison des Ligues" width="333" height="234">';
+	return '<img class="'.$classe.'" src="images/logo.png" alt="Maison des Ligues" width="333" height="300">';
 }
 
 // Libellé du niveau de l'utilisateur connecté
