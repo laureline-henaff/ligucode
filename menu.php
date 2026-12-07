@@ -1,23 +1,16 @@
-<!-- Onglets du menu -->
-<ul>
-    <a href="accueil.php">
-        <li style="-webkit-border-top-left-radius: 5px;
-	-moz-border-radius-topleft: 5px;border-top-left-radius: 5px;">Accueil</li>
-    </a>
-    <a href="modifierMotDePasse.php">
-        <li>Mot de passe</li>
-    </a>
-    <a href="listeDigicodes.php">
-        <li>Digicode</li>
-    </a>
-    <a href="modifierDigicode.php">
-        <li>Modifier le digicode</li>
-    </a>
-    <a href="nousContacter.php">
-        <li>Nous Contacter</li>
-    </a>
-    <a href="index.php?action=deconnexion">
-        <li style="-webkit-border-top-right-radius: 5px;
-	-moz-border-radius-topright: 5px; border-top-right-radius: 5px;">Déconnexion</li>
-    </a>
-</ul>
+<?php
+// Onglets du menu (inclus par afficherEntete, $actif désigne l'onglet de la page affichée)
+$onglets = array(
+	'accueil'     => array('accueil.php', 'Accueil', 'accueil'),
+	'digicodes'   => array('listeDigicodes.php', 'Digicodes', 'digicode'),
+	'modifier'    => array('modifierDigicode.php', 'Modifier le digicode', 'modifier'),
+	'motdepasse'  => array('modifierMotDePasse.php', 'Mot de passe', 'cle'),
+	'contact'     => array('nousContacter.php', 'Nous contacter', 'mail'),
+	'deconnexion' => array('index.php?action=deconnexion', 'Déconnexion', 'sortie'),
+);
+?>
+<nav class="nav">
+<?php foreach ($onglets as $cle => $onglet) { ?>
+	<a href="<?php echo $onglet[0]; ?>"<?php if ($cle == $actif) echo ' class="active" aria-current="page"'; ?>><?php echo icone($onglet[2]).e($onglet[1]); ?></a>
+<?php } ?>
+</nav>

@@ -20,7 +20,7 @@
 .
 ├── index.php                     # Page de connexion / déconnexion
 ├── accueil.php                   # Accueil après connexion (nom, niveau)
-├── menu.php                      # Menu de navigation
+├── menu.php                      # Onglets du menu de navigation
 ├── listeDigicodes.php            # Liste des digicodes
 ├── modifierDigicode.php          # Modification d'un digicode
 ├── modifierMotDePasse.php        # Changement du mot de passe
@@ -33,10 +33,11 @@
 │   ├── _inc_parametres.php       # Paramètres BDD, délai digicode, e-mail émetteur
 │   ├── _inc_connexion.php        # Connexion PDO à MySQL
 │   ├── codeAleatoire.php         # Génération d'un code aléatoire unique
+│   ├── mise_en_page.php          # En-tête, menu, pied de page et icônes communs
 │   ├── Outils.class.php          # Boîte à outils (dates, e-mails…)
 │   └── redirect.php              # Redirection
-├── styles/style.css
-└── images/
+├── styles/style.css              # Feuille de style (affichage responsive)
+└── images/logo.jpg               # Logo de la Maison des Ligues
 ```
 
 ## Prérequis
