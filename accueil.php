@@ -6,58 +6,45 @@
     
 	// connexion du serveur web à la base MySQL ("include_once" peut être remplacé par "require_once")
 	include_once ('include/_inc_connexion.php');
+	// fonctions d'affichage communes
+	include_once ('include/mise_en_page.php');
+
+	$nom = isset($_SESSION['nom']) ? $_SESSION['nom'] : '';
+	$niveau = isset($_SESSION['level']) ? $_SESSION['level'] : 'none';
+
+	afficherEntete("Accueil", 'accueil');
 ?>
-<!DOCTYPE HTML>
-<html lang="fr">
+<section class="hero">
+    <span class="eyebrow">Maison des Ligues</span>
+    <h1 class="page-title">Bienvenue, <?php echo e($nom); ?></h1>
+    <p class="page-subtitle">Consultez et modifiez les digicodes d'accès aux salles en quelques clics.</p>
+    <span class="badge"><?php echo icone($niveau == 'admin' ? 'bouclier' : 'utilisateur'); ?>Niveau : <?php echo e(libelleNiveau($niveau)); ?></span>
+</section>
 
-<head>
-    <title>Maison des Ligues</title>
-    <meta http-equiv="content-type" content="text/html; charset=utf-8" />
-    <link href="./styles/style.css" rel="stylesheet" type="text/css" />
-</head>
-
-<body>
-    <div id="entete">
-        <img src="images/logo.jpg">
-    </div>
-    <br />
-    <div id="menu">
-        <?php include("menu.php"); ?>
-    </div>
-
-    <div id="pagegestionD">
-        <br />
-        <br />
-        <br/>
-        <center>
-            <h2>Bienvenue</h2>
-        </center>
-        <div style="clear:both">
-            <center>
-                <table>
-                    <tr>
-                        <td>
-                            Nom : <?php echo $_SESSION['nom']; ?>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>
-                            Niveau : <?php echo $_SESSION['level']; ?>
-                            <br />
-                            <br />
-                        </td>
-                    </tr>
-                </table>
-            </center>
-            <table>
-                <tr>
-                    <td></td>
-                </tr>
-            </table>
-        </div>
-
-        <div style="clear:both"></div>
-    </div>
-</body>
-
-</html>
+<div class="tiles">
+    <a class="tile" href="listeDigicodes.php">
+        <span class="tile-icon"><?php echo icone('digicode'); ?></span>
+        <span class="tile-title">Digicodes</span>
+        <span class="tile-text">La liste de tous les digicodes enregistrés.</span>
+        <span class="tile-link">Voir la liste →</span>
+    </a>
+    <a class="tile" href="modifierDigicode.php">
+        <span class="tile-icon"><?php echo icone('modifier'); ?></span>
+        <span class="tile-title">Modifier un digicode</span>
+        <span class="tile-text">Remplacer un digicode par un nouveau code.</span>
+        <span class="tile-link">Modifier →</span>
+    </a>
+    <a class="tile" href="modifierMotDePasse.php">
+        <span class="tile-icon"><?php echo icone('cle'); ?></span>
+        <span class="tile-title">Mot de passe</span>
+        <span class="tile-text">Changer le mot de passe de votre compte.</span>
+        <span class="tile-link">Changer →</span>
+    </a>
+    <a class="tile" href="nousContacter.php">
+        <span class="tile-icon"><?php echo icone('mail'); ?></span>
+        <span class="tile-title">Nous contacter</span>
+        <span class="tile-text">Envoyer un message aux utilisateurs.</span>
+        <span class="tile-link">Écrire →</span>
+    </a>
+</div>
+<?php afficherPied(); ?>

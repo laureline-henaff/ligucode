@@ -8,6 +8,8 @@ include_once ('include/_inc_parametres.php');
 include_once ('include/_inc_connexion.php');
 // classe outils permettant d'envoyer des mails
 include ("include/Outils.class.php");
+// fonctions d'affichage communes
+include_once ('include/mise_en_page.php');
 
 // le traitement est fait avant tout affichage HTML pour que la redirection (header) fonctionne
 
@@ -23,6 +25,8 @@ $level=$_SESSION['level'];
 $mdp=getCode();
 
 $verif=true;
+// le message affiché est-il un succès ? (non par défaut)
+$succes=false;
 try 
 {
 	// préparation de la requête : mise à jour du mot de passe crypté
@@ -59,6 +63,7 @@ Votre Mot de Passe : ".$mdp."";
 	if (Outils::envoyerMail ($adr, $sujet, $message, "delasalle.sio.crib@gmail.com"))
 	{
 		$message_page = "Le mot de passe a été réinitialisé avec succès";
+		$succes = true;
 	}
 	else
 	{
@@ -68,27 +73,19 @@ Votre Mot de Passe : ".$mdp."";
 
 // les informations de l'utilisateur ne sont plus utiles
 session_destroy();
+
+afficherEntete("Réinitialiser le mot de passe", '', false);
 ?>
-<!DOCTYPE HTML>
-<html lang="fr">
-
-<head>
-    <title>Maison des Ligues</title>
-    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
-    <link href="./styles/style.css" rel="stylesheet" type="text/css" />
-</head>
-
-<body>
-    <div id="entete">
-        <img src="images/logo.jpg">
-    </div>
-    <div id='connexion'>
-        <h3>Réinitialiser le mot de passe</h3>
-        <div id='erreurCo'>
-            <p><?php echo $message_page; ?></p>
-            <p>Vous allez être redirigé dans <?php echo $delai; ?> secondes</p>
+<div class="auth">
+    <div class="card auth-card">
+        <div class="auth-head">
+            <?php echo logo('auth-logo'); ?>
+            <h1 class="auth-title">Réinitialiser le mot de passe</h1>
+        </div>
+        <div class="card-body">
+            <?php afficherMessage($message_page, $succes ? 'succes' : 'erreur'); ?>
+            <p class="auth-note">Vous allez être redirigé dans <?php echo e($delai); ?> secondes…</p>
         </div>
     </div>
-</body>
-
-</html>
+</div>
+<?php afficherPied(); ?>

@@ -5,49 +5,35 @@
 	include_once ('include/_inc_parametres.php');
     // connexion du serveur web à la base MySQL ("include_once" peut être remplacé par "require_once")
 	include_once ('include/_inc_connexion.php');
+	// fonctions d'affichage communes
+	include_once ('include/mise_en_page.php');
+
+	afficherEntete("Mot de passe oublié", '', false);
 ?>
-
-<!DOCTYPE HTML> 
-<html lang="fr">
-
-  <head>
-    <title>Maison des Ligues</title>
-    <meta http-equiv="content-type" content="text/html" charset="UTF-8" />
-    <link href="./styles/style.css" rel="stylesheet" type="text/css" />
-  </head>
-  
-  <body>
-	<div id="entete">
-		<img src="images/logo.jpg">		
-	</div>
-	
-	<div id="connexion">
-		<h3>Mot de passe oubli&eacute;</h3>
-		
-		<?php 
-		if(isset($_SESSION['verifAdr'])) {
-			if ($_SESSION['verifAdr']==false) {
-				echo "<div class='msg'><p> Adresse mail inconnue </p></div>";
-			}	
-		}
-		?>
-	
-		<p>Entrez dans le champ ci-dessous votre adresse e-mail afin de recevoir un nouveau mot de passe</p>
-	
-		<div id="formForgetMdp">
-			<form action="verifierAdresseMail.php" name="forgetMdp" method="post" >
-				<table>
-					<tr>
-						<td>Adresse mail : </td>
-						<td><input type="email" name="txtadr"/></td>
-					</tr>
-					<tr>
-						<td>&nbsp;</td>
-						<td><input type="submit" value="Envoyer"/>&nbsp;&nbsp;&nbsp;&nbsp;<a href="index.php"><u>Retour</u></a></td>
-					</tr>
-				</table>
-			</form>
-		</div>
-	</div>
-  </body>
-</html>
+<div class="auth">
+    <div class="card auth-card">
+        <div class="auth-head">
+            <?php echo logo('auth-logo'); ?>
+            <h1 class="auth-title">Mot de passe oublié</h1>
+            <p class="page-subtitle">Entrez votre adresse e-mail afin de recevoir un nouveau mot de passe.</p>
+        </div>
+        <div class="card-body">
+            <?php
+            if (isset($_SESSION['verifAdr']) && $_SESSION['verifAdr'] == false) {
+                afficherMessage("Adresse mail inconnue");
+            }
+            ?>
+            <form class="form-stack" action="verifierAdresseMail.php" name="forgetMdp" method="post">
+                <div class="field">
+                    <label for="txtadr">Adresse mail</label>
+                    <input class="input" type="email" id="txtadr" name="txtadr" autocomplete="email" required autofocus>
+                </div>
+                <button class="btn btn-primary" type="submit"><?php echo icone('mail'); ?> Envoyer</button>
+            </form>
+            <div class="auth-links">
+                <a href="index.php">← Retour à la connexion</a>
+            </div>
+        </div>
+    </div>
+</div>
+<?php afficherPied(); ?>

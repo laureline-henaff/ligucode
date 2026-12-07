@@ -5,6 +5,8 @@
 	include_once ('include/_inc_parametres.php');
     // connexion du serveur web à la base MySQL ("include_once" peut être remplacé par "require_once")
 	include_once ('include/_inc_connexion.php');
+	// fonctions d'affichage communes
+	include_once ('include/mise_en_page.php');
 
 	// le traitement est fait avant tout affichage HTML pour que la redirection
 	// vers l'accueil (header) fonctionne
@@ -49,63 +51,54 @@
 			exit;
 		}
 	}
+
+	// liste des digicodes existants
+	$lesDigicodes = $cnx->query("SELECT id FROM mrbs_digicode ORDER BY id;")->fetchAll(PDO::FETCH_OBJ);
+
+	afficherEntete("Modifier un digicode", 'modifier');
 ?>
-<html lang="fr">
-
-<head>
-    <title>Maison des Ligues</title>
-    <meta http-equiv="content-type" content="text/html; charset=utf-8" />
-    <link href="./styles/style.css" rel="stylesheet" type="text/css" />
-</head>
-
-<body>
-    <div id="entete">
-        <img src="images/logo.jpg">
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Digicodes</span>
+        <h1 class="page-title">Modifier un digicode</h1>
+        <p class="page-subtitle">Choisissez le digicode, saisissez son code actuel puis le nouveau code.</p>
     </div>
+    <a class="btn btn-ghost" href="listeDigicodes.php"><?php echo icone('retour'); ?> Liste des digicodes</a>
+</div>
 
-    <div id="menu">
-        <?php include("menu.php"); ?>
-    </div>
-
-    <div id="pagegestionD">
+<div class="card">
+    <div class="card-body">
         <?php
-			// affichage du message d'erreur éventuel
-			if ($message != "") { ?>
-        <script>
-            window.alert(<?php echo json_encode($message); ?>);
-        </script>
-        <?php } ?>
-        <br />
-
-        <form action="modifierDigicode.php?action=modification" method="post">
-            <br /><br />
-            <center>
-                <h3>Digicode à modifier :</h3>
-                <select name="idDigicode" required>
+            // affichage du message d'erreur éventuel
+            afficherMessage($message);
+        ?>
+        <form class="form-stack" action="modifierDigicode.php?action=modification" method="post">
+            <div class="field">
+                <label for="idDigicode">Digicode à modifier</label>
+                <select class="input" id="idDigicode" name="idDigicode" required>
                     <option value="">-- Choisir un digicode --</option>
-                    <?php
-					// liste des digicodes existants
-					$lesDigicodes = $cnx->query("SELECT id FROM mrbs_digicode ORDER BY id;");
-					foreach ($lesDigicodes->fetchAll(PDO::FETCH_OBJ) as $unDigicode) { ?>
-                    <option value="<?php echo htmlspecialchars($unDigicode->id); ?>"<?php if ($idChoisi !== null && $idChoisi == $unDigicode->id) echo ' selected'; ?>>Digicode n° <?php echo htmlspecialchars($unDigicode->id); ?></option>
+                    <?php foreach ($lesDigicodes as $unDigicode) { ?>
+                    <option value="<?php echo e($unDigicode->id); ?>"<?php if ($idChoisi !== null && $idChoisi == $unDigicode->id) echo ' selected'; ?>>Digicode n° <?php echo e($unDigicode->id); ?></option>
                     <?php } ?>
                 </select>
-                <br />
-                <br />
-                <h3>Digicode actuel :</h3>
-                <input type="text" name="digiActuel" maxlength=6 required>
-                <br />
-                <br />
-                <h3>Nouveau digicode :</h3>
-                <input type="text" name="nvDigi1" maxlength=6 pattern="[0-9A-F]{6}" required>
-                <br />
-                <br />
-                <h3>Confirmer nouveau digicode :</h3>
-                <input type="text" name="nvDigi2" maxlength=6 pattern="[0-9A-F]{6}" required>
-                <br /><br />
-                <input type="submit" value="Changer digicode">
-            </center>
+            </div>
+            <div class="field">
+                <label for="digiActuel">Digicode actuel</label>
+                <input class="input input-code" type="text" id="digiActuel" name="digiActuel" maxlength="6" autocomplete="off" required>
+            </div>
+            <div class="field">
+                <label for="nvDigi1">Nouveau digicode</label>
+                <input class="input input-code" type="text" id="nvDigi1" name="nvDigi1" maxlength="6" pattern="[0-9A-F]{6}" autocomplete="off" required>
+                <span class="hint">6 caractères : chiffres de 0 à 9 et lettres majuscules de A à F.</span>
+            </div>
+            <div class="field">
+                <label for="nvDigi2">Confirmer le nouveau digicode</label>
+                <input class="input input-code" type="text" id="nvDigi2" name="nvDigi2" maxlength="6" pattern="[0-9A-F]{6}" autocomplete="off" required>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit"><?php echo icone('ok'); ?> Changer le digicode</button>
+            </div>
         </form>
     </div>
-</body>
-</html>
+</div>
+<?php afficherPied(); ?>

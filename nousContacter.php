@@ -5,60 +5,63 @@
 	include_once ('include/_inc_parametres.php');
     // connexion du serveur web à la base MySQL ("include_once" peut être remplacé par "require_once")
 	include_once ('include/_inc_connexion.php');
+	// fonctions d'affichage communes
+	include_once ('include/mise_en_page.php');
+
+	// adresses mails des utilisateurs
+	$resultat = $cnx->query("select email FROM mrbs_users;");
+	$lesUtilisateurs = $resultat->fetchAll(PDO::FETCH_OBJ);
+	$resultat->closeCursor();
+
+	afficherEntete("Nous contacter", 'contact');
 ?>
-<html lang="fr">
-
-<head>
-    <title>Maison des Ligues</title>
-    <meta http-equiv="content-type" content="text/html; charset=utf-8" />
-    <link href="./styles/style.css" rel="stylesheet" type="text/css" />
-</head>
-
-<body>
-    <div id="entete">
-        <img src="images/logo.jpg">
-        <br/>
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Messagerie</span>
+        <h1 class="page-title">Nous contacter</h1>
+        <p class="page-subtitle">Choisissez un ou plusieurs destinataires, puis rédigez votre message.</p>
     </div>
-<br/>
-    <div id="menu">
-        <?php include("menu.php"); ?>
-    </div>
-    <div id="pagegestionD">
+</div>
 
-        <form action="envoyerMessage.php" method="post">
-            <br />
-            <br />
-            <br />
-            <center>
-                <h2>Nous contacter</h2>
-            </center>
-            <center>
-                <h3>Veuillez choisir des adresses mails</h3>
-                <?php
-							$resultat = $cnx->query("select email FROM mrbs_users;");
-							$resultat->setFetchMode(PDO::FETCH_OBJ);
-							$ligne = $resultat->fetch();
-						?>
-                <select multiple size="6" class="slect" name="mail[]">
-                    <?php
-							while($ligne) { ?>
-                    <option value='<?php echo ($ligne->email);?>'><?php echo ($ligne->email);?></option>
-                    <?php 
-								$ligne = $resultat->fetch();
-							}
-								$resultat->closeCursor(); 	
-							?>
-                </select>
-                <br />
-                <p>Objet :</p>
-                <input type="text" name="objet" required><br><br>
-                <p>Message :</p>
-                <textarea rows="4" cols="30" name="message" required></textarea><br><br>
-                <input type="submit" value="Valider">&nbsp;&nbsp;&nbsp;&nbsp;
-                <input type="reset" value="Annuler">
-            </center>
-        </form>
+<form action="envoyerMessage.php" method="post">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Destinataires</h2>
+            <span class="count"><?php echo count($lesUtilisateurs); ?> adresse<?php if (count($lesUtilisateurs) > 1) echo 's'; ?></span>
+        </div>
+        <div class="card-body">
+            <div class="recipients">
+                <?php foreach ($lesUtilisateurs as $ligne) { ?>
+                <label class="recipient" title="<?php echo e($ligne->email); ?>">
+                    <input type="checkbox" name="mail[]" value="<?php echo e($ligne->email); ?>">
+                    <span class="avatar"><?php echo e(premiereLettre($ligne->email)); ?></span>
+                    <span class="email"><?php echo e($ligne->email); ?></span>
+                </label>
+                <?php } ?>
+            </div>
+        </div>
     </div>
-</body>
 
-</html>
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Message</h2>
+        </div>
+        <div class="card-body">
+            <div class="form-stack contact-form">
+                <div class="field">
+                    <label for="objet">Objet</label>
+                    <input class="input" type="text" id="objet" name="objet" required>
+                </div>
+                <div class="field">
+                    <label for="message">Message</label>
+                    <textarea class="input" id="message" name="message" rows="6" required></textarea>
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-primary" type="submit"><?php echo icone('mail'); ?> Envoyer</button>
+                    <button class="btn btn-ghost" type="reset">Annuler</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+<?php afficherPied(); ?>

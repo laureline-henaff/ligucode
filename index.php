@@ -6,6 +6,8 @@
 	include_once ('include/_inc_parametres.php');
     // connexion du serveur web à la base MySQL ("include_once" peut être remplacé par "require_once")
 	include_once ('include/_inc_connexion.php');
+	// fonctions d'affichage communes
+	include_once ('include/mise_en_page.php');
 
 	// le traitement est fait avant tout affichage HTML pour que les redirections (header) fonctionnent
 	// message d'erreur de connexion à afficher (aucun par défaut)
@@ -75,77 +77,37 @@
 		exit;
 	}
 ?>
-<!DOCTYPE HTML>
-<html lang="fr">
-<!-- début du html (bloc entête) -->
-
-<head>
-    <title>Maison des Ligues</title>
-    <meta http-equiv="content-type" content="text/html" charset="utf-8" />
-    <!-- accès à la feuille de style -->
-    <link href="./styles/style.css" rel="stylesheet" type="text/css" />
-</head>
-
-<!-- Début du corps -->
-
-<body>
-
-    <div id="entete">
-        <!-- affichage de l'image M2L -->
-        <img src="images/logo.jpg">
-    </div>
-
-    <?php
-		/* affichage de l'erreur de connexion éventuelle */
-		if ($erreur != "")
-		{
-		?>
-    <div id="connexion">
-        <h3>Erreur de connexion</h3>
-        <div id="erreurCo">
-            <?php echo htmlspecialchars($erreur); ?> <br />
-            <a href="index.php"><u>Retour</u></a>
+<?php afficherEntete("Connexion", '', false); ?>
+<div class="auth">
+    <div class="card auth-card">
+        <div class="auth-head">
+            <!-- affichage du logo M2L -->
+            <?php echo logo('auth-logo'); ?>
+            <h1 class="auth-title">Connexion</h1>
+            <p class="page-subtitle">Gestion des digicodes de la Maison des Ligues</p>
         </div>
-    </div>
-    <?php
-		}
-		else
-		{
-		/* affichage du formulaire de saisie lors de la 1ère exécution */
-		?>
-
-    <div id="connexion">
-
-        <h3>Connexion</h3>
-
-        <div id="formConnexion">
-            <!-- rappel de cette page lors du clic sur le bouton Valider (2ème exécution) -->
-            <form action="index.php?action=connexion" method="post">
-                <table>
-                    <tr>
-                        <td>Utilisateur : </td>
-                        <td> <input type="text" name="txtnom"></td>
-                    </tr>
-                    <tr>
-                        <td>Mot de passe : </td>
-                        <td> <input type="password" name="txtmdp"></td>
-                    </tr>
-                    <tr>
-                        <td>&nbsp;</td>
-                        <td><input type="submit" value="Valider"></td>
-                    </tr>
-                </table>
+        <div class="card-body">
+            <?php
+                /* affichage de l'erreur de connexion éventuelle */
+                afficherMessage($erreur);
+            ?>
+            <!-- rappel de cette page lors du clic sur le bouton Se connecter (2ème exécution) -->
+            <form class="form-stack" action="index.php?action=connexion" method="post">
+                <div class="field">
+                    <label for="txtnom">Utilisateur</label>
+                    <input class="input" type="text" id="txtnom" name="txtnom" autocomplete="username" value="<?php echo isset($_POST['txtnom']) ? e($_POST['txtnom']) : ''; ?>" autofocus>
+                </div>
+                <div class="field">
+                    <label for="txtmdp">Mot de passe</label>
+                    <input class="input" type="password" id="txtmdp" name="txtmdp" autocomplete="current-password">
+                </div>
+                <button class="btn btn-primary" type="submit">Se connecter <?php echo icone('fleche'); ?></button>
             </form>
-        </div>
-
-        <div id="utile">
-            <!-- appel de la page motDePasseOublie.php lors du clic sur le bouton -->
-            <a href="motDePasseOublie.php"><u>Mot de passe oublié</u></a> |
+            <div class="auth-links">
+                <!-- appel de la page motDePasseOublie.php lors du clic sur le lien -->
+                <a href="motDePasseOublie.php">Mot de passe oublié ?</a>
+            </div>
         </div>
     </div>
-    <?php
-		}
-	?>
-</body>
-
-</html>
+</div>
+<?php afficherPied(); ?>
