@@ -11,5 +11,6 @@ CREATE TABLE mrbs_digicode (
     numDigicode VARCHAR(6) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-INSERT INTO mrbs_users VALUES (1, 'migration-ci', MD5('migration-ci'), 2, 'migration@example.invalid');
+-- Empreinte du mot de passe fictif 'migration-ci', calculée comme dans l'application PHP.
+INSERT INTO mrbs_users VALUES (1, 'migration-ci', '04190966e034f14d1919c28d3caec1e2', 2, 'migration@example.invalid');
 INSERT INTO mrbs_digicode VALUES (42, '12AB34');
