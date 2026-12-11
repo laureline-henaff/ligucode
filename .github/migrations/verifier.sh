@@ -97,7 +97,8 @@ docker run --detach --name "$web" --network "$reseau" --publish 127.0.0.1::80 \
   --env LIGUCODE_DB_HOST="$base" --env LIGUCODE_DB_PASSWORD="$mot_de_passe" \
   "$image_web" >/dev/null
 url="http://$(docker port "$web" 80/tcp)"
-curl --fail --silent --show-error --retry 10 --retry-connrefused "$url/index.php" \
+curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 1 \
+  --max-time 5 "$url/index.php" \
   --output "$travail/connexion.html"
 grep -Fq 'name="txtnom"' "$travail/connexion.html"
 
