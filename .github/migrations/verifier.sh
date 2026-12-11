@@ -14,6 +14,7 @@ esac
 cd "$(dirname "$0")/../.."
 travail=$(mktemp -d)
 reseau="ligucode-${travail##*.}"
+reseau=${reseau,,}
 base_source="$reseau-source"
 base_cible="$reseau-cible"
 web="$reseau-web"
