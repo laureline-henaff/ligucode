@@ -62,3 +62,11 @@
    $ADR_MAIL_EMETTEUR = "...";
    ```
 4. Ouvrir `index.php` dans le navigateur.
+
+## Bot de migrations
+
+Le workflow GitHub Actions **Migrations** vérifie ligucode sur MySQL et MariaDB à chaque pull request et à chaque push sur `main`. Les séries de référence de la CI sont PHP 8.4 avec Apache et PDO MySQL, MySQL 8.4 LTS et MariaDB 11.8 LTS. Elles sont configurées dans [`.github/migrations/versions.json`](.github/migrations/versions.json).
+
+Le lundi à 06 h 17 UTC, le bot recherche la prochaine série stable de PHP et les séries LTS de MySQL et MariaDB signalées par les images Docker officielles. Chaque série PHP candidate est testée sur les deux moteurs. Pour chaque évolution de moteur, le bot exporte un jeu de données MRBS fictif depuis la série de référence et le restaure sur la série candidate du même moteur. Les vérifications couvrent la syntaxe PHP, la connexion, la lecture et la modification d’un digicode.
+
+Si la matrice réussit, le bot ouvre une pull request par technologie pour mettre à jour les séries de référence de la CI. Le dépôt doit autoriser la création de pull requests dans **Settings → Actions → General → Workflow permissions**. La création d’une pull request par `GITHUB_TOKEN` peut nécessiter une approbation pour démarrer sa propre CI. Le workflow peut aussi être lancé depuis **Actions → Migrations → Run workflow**, avec la simulation activée par défaut. Les essais utilisent exclusivement les conteneurs et données fictives de la CI et couvrent la restauration logique de ces données.

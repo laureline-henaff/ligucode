@@ -1,0 +1,134 @@
+name: Migrations
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      simulation:
+        description: Tester les candidats sans ouvrir de pull request
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migrations-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  planifier:
+    name: Planifier les vérifications
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      essais: ${{ steps.plan.outputs.essais }}
+      propositions: ${{ steps.plan.outputs.propositions }}
+      candidats: ${{ steps.plan.outputs.candidats }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Construire la matrice
+        id: plan
+        run: python3 .github/migrations/planifier.py "$GITHUB_EVENT_NAME" "$GITHUB_OUTPUT"
+
+  verifier:
+    name: ${{ matrix.nom }}
+    needs: planifier
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.planifier.outputs.essais) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Tester ligucode avec MRBS
+        env:
+          MOTEUR: ${{ matrix.moteur }}
+          PHP_VERSION: ${{ matrix.php }}
+          SOURCE: ${{ matrix.source }}
+          CIBLE: ${{ matrix.cible }}
+        run: bash .github/migrations/verifier.sh "$MOTEUR" "$PHP_VERSION" "$SOURCE" "$CIBLE"
+
+  proposer:
+    name: Proposer ${{ matrix.composant }} ${{ matrix.cible }}
+    needs: [planifier, verifier]
+    if: >-
+      github.ref_name == github.event.repository.default_branch &&
+      (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.simulation)) &&
+      needs.planifier.outputs.candidats == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.planifier.outputs.propositions) }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Publier la proposition
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.repository.default_branch }}
+          COMPOSANT: ${{ matrix.composant }}
+          ACTUELLE: ${{ matrix.actuelle }}
+          CIBLE: ${{ matrix.cible }}
+        run: |
+          set -euo pipefail
+          prefixe="automation/migration-$COMPOSANT-$ACTUELLE-vers-$CIBLE-"
+          branche="$prefixe${GITHUB_SHA:0:12}"
+          if [[ $(git ls-remote origin "refs/heads/$BASE" | cut -f1) != "$GITHUB_SHA" ]]; then
+            echo "La branche $BASE a avancé depuis les vérifications. Relancer le workflow."
+            exit 1
+          fi
+
+          pr=$(gh api --paginate --method GET "repos/$GITHUB_REPOSITORY/pulls" \
+            -f base="$BASE" -f state=all -F per_page=100 \
+            --jq ".[] | select(.head.ref | startswith(\"$prefixe\")) | .number")
+          if [[ -n "$pr" ]]; then
+            printf 'Proposition déjà enregistrée : %s\n' "$pr"
+            exit 0
+          fi
+
+          fichier=.github/migrations/versions.json
+          case "$COMPOSANT" in
+            php) composant=PHP ;;
+            mysql) composant=MySQL ;;
+            mariadb) composant=MariaDB ;;
+          esac
+          titre="Met à jour $composant vers $CIBLE"
+          jq --arg composant "$COMPOSANT" --arg cible "$CIBLE" \
+            '.[$composant] = $cible' "$fichier" > "$RUNNER_TEMP/versions.json"
+          mv "$RUNNER_TEMP/versions.json" "$fichier"
+          if [[ -z $(git ls-remote origin "refs/heads/$branche") ]]; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add "$fichier"
+            git commit -m "$titre"
+            git push origin "HEAD:refs/heads/$branche"
+          else
+            # Une tentative précédente a pu pousser la branche avant de créer la PR.
+            git fetch --depth=2 origin "refs/heads/$branche"
+            [[ $(git rev-parse FETCH_HEAD^) == "$GITHUB_SHA" ]]
+            [[ $(git diff --name-only "$GITHUB_SHA" FETCH_HEAD) == "$fichier" ]]
+            git show "FETCH_HEAD:$fichier" | cmp - "$fichier"
+          fi
+
+          cat > "$RUNNER_TEMP/migration-pr.md" <<BODY
+          ## Résumé
+
+          Passe la série $composant de $ACTUELLE à $CIBLE dans la matrice de compatibilité de ligucode.
+
+          ## Vérifications
+
+          Les essais PHP/PDO et MRBS sont détaillés dans [l'exécution du bot]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID).
+          BODY
+          gh pr create --base "$BASE" --head "$branche" --title "$titre" --body-file "$RUNNER_TEMP/migration-pr.md"
