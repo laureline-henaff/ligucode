@@ -22,6 +22,14 @@
 </section>
 
 <div class="tiles">
+    <?php if (!empty($nom) && in_array($niveau, ['user', 'admin'], true)) { ?>
+    <a class="tile" href="reservations.php">
+        <span class="tile-icon"><?php echo icone('calendrier'); ?></span>
+        <span class="tile-title">Réservations</span>
+        <span class="tile-text">Consulter les créneaux occupés par salle.</span>
+        <span class="tile-link">Voir l’agenda →</span>
+    </a>
+    <?php } ?>
     <a class="tile" href="listeDigicodes.php">
         <span class="tile-icon"><?php echo icone('digicode'); ?></span>
         <span class="tile-title">Digicodes</span>
