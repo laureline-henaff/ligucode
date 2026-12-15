@@ -107,6 +107,32 @@ curl --fail --silent --show-error --cookie-jar "$travail/session" \
   --dump-header "$travail/connexion.headers" --output /dev/null
 grep -iq $'^Location: accueil.php\r$' "$travail/connexion.headers"
 
+curl --fail --silent --show-error "$url/reservations.php" \
+  --dump-header "$travail/agenda-anonyme.headers" --output /dev/null
+grep -iq $'^Location: index.php\r$' "$travail/agenda-anonyme.headers"
+
+curl --fail --silent --show-error --cookie "$travail/session" "$url/accueil.php" \
+  --output "$travail/accueil.html"
+grep -Fq 'href="reservations.php"' "$travail/accueil.html"
+curl --fail --silent --show-error --cookie "$travail/session" \
+  "$url/reservations.php?date=2026-03-29" --output "$travail/agenda.html"
+grep -Fq '<td>28/03/2026 23:30</td>' "$travail/agenda.html"
+grep -Fq '<td>29/03/2026 00:15</td>' "$travail/agenda.html"
+[[ $(grep -Fc '<td>Salle Horizon CI</td>' "$travail/agenda.html") == 1 ]]
+[[ $(grep -Fc '<td>Salle Atlas CI</td>' "$travail/agenda.html") == 1 ]]
+if grep -Fq 'fermeture CI' "$travail/agenda.html"; then
+  printf 'Une salle désactivée apparaît dans l’agenda.\n' >&2
+  exit 1
+fi
+
+curl --fail --silent --show-error --cookie "$travail/session" \
+  "$url/reservations.php?date=2026-03-29&salle=12" --output "$travail/agenda-salle.html"
+grep -Fq '<td>Salle Atlas CI</td>' "$travail/agenda-salle.html"
+if grep -Fq '<td>Salle Horizon CI</td>' "$travail/agenda-salle.html"; then
+  printf 'Le filtre par salle affiche une autre salle.\n' >&2
+  exit 1
+fi
+
 curl --fail --silent --show-error --cookie "$travail/session" "$url/listeDigicodes.php" \
   --output "$travail/digicodes.html"
 grep -Fq '<span>1</span><span>2</span><span>A</span><span>B</span><span>3</span><span>4</span>' \
@@ -119,4 +145,4 @@ curl --fail --silent --show-error --cookie "$travail/session" \
 grep -iq $'^Location: accueil.php\r$' "$travail/modification.headers"
 [[ $(sql "$base" --batch --skip-column-names \
     --execute 'SELECT numDigicode FROM mrbs_digicode WHERE id = 42') == 56CD78 ]]
-printf 'Connexion, lecture et modification vérifiées avec PHP %s / %s %s.\n' "$php" "$moteur" "$cible"
+printf 'Connexion, agenda, lecture et modification des digicodes vérifiés avec PHP %s / %s %s.\n' "$php" "$moteur" "$cible"
